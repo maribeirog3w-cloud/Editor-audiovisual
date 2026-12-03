@@ -1,0 +1,22 @@
+# Publica o editor no Modal sem precisar de terminal: GitHub > Actions > "Publicar no Modal" > Run workflow.
+# Também publica sozinho a cada mudança enviada ao branch principal do editor.
+name: Publicar no Modal
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/editor-v1, main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "modal>=1.0"
+      - run: modal deploy modal_app.py
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
