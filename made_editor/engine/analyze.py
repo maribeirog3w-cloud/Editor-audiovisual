@@ -50,7 +50,10 @@ def analyze_source(index: int, path: str | Path, workdir: str | Path, *, want_tr
 
     transcript = {"text": "", "words": []}
     if want_transcript and info.has_audio and transcribe.available():
-        transcript = transcribe.transcribe(path, workdir, dur)
+        try:
+            transcript = transcribe.transcribe(path, workdir, dur)
+        except Exception as exc:  # noqa: BLE001 - sem legenda é melhor que sem vídeo
+            print(f"Transcrição falhou em {Path(path).name}: {exc}")
 
     bounds = [0.0, *cuts, dur]
     segments = []

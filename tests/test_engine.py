@@ -45,6 +45,7 @@ def test_sanitize_clamps_clips():
 def test_full_job_renders_every_format(take, tmp_path, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("DISABLE_LOCAL_WHISPER", "1")
     request = {"brand": "made-sports", "formats": ["9:16", "1:1"], "duration": 5, "count": 1}
     result = run_job(request, [take], tmp_path / "w", tmp_path / "o")
     assert {o["format"] for o in result["outputs"]} == {"9:16", "1:1"}

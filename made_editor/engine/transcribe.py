@@ -1,4 +1,8 @@
-"""Transcrição com marcação de tempo por palavra (Whisper via Groq)."""
+"""Transcrição com marcação de tempo por palavra.
+
+Usa a Groq se houver GROQ_API_KEY; senão roda o Whisper na própria máquina (faster-whisper),
+que é o caminho padrão no Modal.
+"""
 from __future__ import annotations
 
 import os
@@ -14,8 +18,38 @@ GROQ_MODEL = "whisper-large-v3-turbo"
 CHUNK_SECONDS = 20 * 60
 
 
+LOCAL_MODEL = os.environ.get("WHISPER_MODEL", "large-v3-turbo")
+_local_model = None
+
+
+def _has_local() -> bool:
+    try:
+        import faster_whisper  # noqa: F401
+    except ImportError:
+        return False
+    return os.environ.get("DISABLE_LOCAL_WHISPER") != "1"
+
+
 def available() -> bool:
-    return bool(os.environ.get("GROQ_API_KEY"))
+    return bool(os.environ.get("GROQ_API_KEY")) or _has_local()
+
+
+def _transcribe_local(video: str | Path, workdir: Path, language: str) -> dict:
+    global _local_model
+    from faster_whisper import WhisperModel
+
+    if _local_model is None:
+        _local_model = WhisperModel(LOCAL_MODEL, device="cpu", compute_type="int8",
+                                    cpu_threads=os.cpu_count() or 4)
+    audio = extract_audio(video, workdir / f"audio_{Path(video).stem}.mp3")
+    segments, _ = _local_model.transcribe(str(audio), language=language, word_timestamps=True,
+                                          vad_filter=True, beam_size=1)
+    words, texts = [], []
+    for seg in segments:
+        texts.append(seg.text.strip())
+        for w in seg.words or []:
+            words.append({"w": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)})
+    return {"text": " ".join(t for t in texts if t), "words": words}
 
 
 def _post(audio: Path, language: str) -> dict:
@@ -37,6 +71,8 @@ def transcribe(video: str | Path, workdir: str | Path, duration: float, language
     from .media import FFMPEG, run
 
     workdir = Path(workdir)
+    if not os.environ.get("GROQ_API_KEY"):
+        return _transcribe_local(video, workdir, language)
     words: list[dict] = []
     texts: list[str] = []
     offset = 0.0

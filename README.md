@@ -20,12 +20,12 @@ Editor de vídeo pessoal das marcas **MADE Sports**, **MADE Studio** e **MADE Ca
 | Site + API | Modal (liga sob demanda) | `made_editor/web.py`, `made_editor/static/` |
 | Motor de edição (FFmpeg) | Modal, máquina de 8 núcleos só durante a edição | `made_editor/engine/`, `made_editor/worker.py` |
 | Arquivos | Cloudflare R2 | `made_editor/storage.py` |
-| Transcrição | Groq (Whisper large-v3-turbo) | `made_editor/engine/transcribe.py` |
+| Transcrição | Whisper large-v3-turbo rodando no próprio Modal (ou Groq, se houver chave) | `made_editor/engine/transcribe.py` |
 | Roteiro da montagem | Claude (API da Anthropic) | `made_editor/engine/planner.py` |
 | Kits das marcas | Repositório (cores/fontes/tom) + R2 (logo, vinheta, trilhas) | `made_editor/brands/*.json` |
 
 Sem a chave da Anthropic o editor ainda funciona, mas escolhe os trechos só por energia (movimento e som),
-sem seguir o pedido em texto. Sem a chave da Groq não há legendas.
+sem seguir o pedido em texto. A chave da Groq é opcional: sem ela, a transcrição roda no próprio Modal.
 
 ## Colocar no ar (uma vez)
 
@@ -44,17 +44,20 @@ sem seguir o pedido em texto. Sem a chave da Groq não há legendas.
      armazenamento de takes antigos.
 2. **Chaves de IA**
    - Anthropic: console.anthropic.com > API Keys.
-   - Groq: console.groq.com > API Keys.
+   - Groq (opcional, só se quiser a transcrição fora do Modal): console.groq.com > API Keys.
 3. **Modal** (onde o site e o motor rodam)
    - Crie a conta em modal.com. No computador: `pip install modal` e `modal setup`.
    - Crie o segredo com todas as chaves:
      ```bash
      modal secret create editor-made \
        R2_ACCOUNT_ID=... R2_ACCESS_KEY_ID=... R2_SECRET_ACCESS_KEY=... R2_BUCKET=editor-made \
-       ANTHROPIC_API_KEY=... GROQ_API_KEY=... \
+       ANTHROPIC_API_KEY=... \
        APP_PASSWORD='uma-senha-forte' APP_SECRET="$(python -c 'import secrets;print(secrets.token_hex(32))')"
      ```
-4. **Publicar**: `modal deploy modal_app.py`. O endereço do site aparece no final
+   Pelo navegador: modal.com > Secrets > Create new secret > Custom, com os mesmos nomes e valores.
+4. **Publicar**: `modal deploy modal_app.py`, ou pelo GitHub sem terminal: crie os segredos
+   `MODAL_TOKEN_ID` e `MODAL_TOKEN_SECRET` (Modal > Settings > API Tokens) em
+   Settings > Secrets and variables > Actions do repositório e rode Actions > "Publicar no Modal". O endereço do site aparece no final
    (algo como `https://SEU-USUARIO--editor-made-web.modal.run`). Coloque esse endereço no CORS do R2.
 5. Abra o site, entre com a senha, vá em **Marcas** e envie logo, vinheta e trilhas da MADE Sports.
 

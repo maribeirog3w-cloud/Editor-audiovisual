@@ -10,7 +10,10 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "fonts-inter", "fontconfig")
     .pip_install("fastapi[standard]==0.115.12", "boto3>=1.38", "anthropic>=2.16,<3", "httpx>=0.28",
-                 "numpy>=2.0")
+                 "numpy>=2.0", "faster-whisper>=1.1")
+    # Baixa o modelo de transcrição uma vez, na montagem da imagem, para não baixar a cada edição.
+    .run_commands("python -c \"from faster_whisper import WhisperModel; "
+                  "WhisperModel('large-v3-turbo', device='cpu', compute_type='int8')\"")
     .add_local_dir("made_editor", "/root/made_editor")
 )
 
