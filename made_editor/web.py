@@ -65,8 +65,13 @@ class Login(BaseModel):
 def login(body: Login, response: Response):
     # Ignora espaços sobrando antes/depois (comum ao colar a senha no Modal).
     expected = os.environ.get("APP_PASSWORD", "").strip().encode()
-    if not expected or not hmac.compare_digest(body.password.strip().encode(), expected):
-        raise HTTPException(401, "Senha incorreta")
+    typed = body.password.strip().encode()
+    if not expected:
+        raise HTTPException(401, "O site não recebeu a senha: confira APP_PASSWORD no segredo editor-made do Modal")
+    if not hmac.compare_digest(typed, expected):
+        # Diagnóstico temporário: mostra só a quantidade de caracteres, nunca a senha.
+        raise HTTPException(401, f"Senha incorreta (a senha configurada tem {len(expected)} caracteres; "
+                                 f"você digitou {len(typed)})")
     value = secrets.token_hex(8)
     response.set_cookie(COOKIE, f"{value}.{_sign(value)}", max_age=60 * 60 * 24 * 60, httponly=True,
                         secure=os.environ.get("COOKIE_SECURE", "1") == "1", samesite="lax")
