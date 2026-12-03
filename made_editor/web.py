@@ -55,6 +55,32 @@ def _new_id() -> str:
 
 app = FastAPI(title="Editor MADE")
 
+STORAGE_HINTS = {
+    "InvalidAccessKeyId": "o R2_ACCESS_KEY_ID não existe na Cloudflare",
+    "SignatureDoesNotMatch": "o R2_SECRET_ACCESS_KEY não confere com o R2_ACCESS_KEY_ID",
+    "NoSuchBucket": "o bucket em R2_BUCKET não existe (deve ser editor-made)",
+    "AccessDenied": "o token da Cloudflare não tem permissão Object Read & Write nesse bucket",
+    "Unauthorized": "o token da Cloudflare foi recusado",
+}
+
+
+@app.exception_handler(Exception)
+async def storage_errors(request: Request, exc: Exception):
+    """Transforma erros do armazenamento em mensagens que dá para resolver."""
+    from botocore.exceptions import BotoCoreError, ClientError
+    from fastapi.responses import JSONResponse
+
+    if isinstance(exc, ClientError):
+        code = exc.response.get("Error", {}).get("Code", "")
+        hint = STORAGE_HINTS.get(code, "confira as chaves R2_ no segredo editor-made do Modal")
+        return JSONResponse({"detail": f"Cloudflare R2 recusou o acesso ({code}): {hint}."}, status_code=502)
+    if isinstance(exc, KeyError) and str(exc).strip("'").startswith(("R2_", "APP_")):
+        return JSONResponse({"detail": f"Falta {exc} no segredo editor-made do Modal."}, status_code=502)
+    if isinstance(exc, BotoCoreError):
+        return JSONResponse({"detail": f"Não consegui falar com a Cloudflare R2: {exc}. "
+                                       "Confira o R2_ACCOUNT_ID."}, status_code=502)
+    return JSONResponse({"detail": f"Erro inesperado: {type(exc).__name__}: {exc}"[:400]}, status_code=500)
+
 
 # ---------------- login ----------------
 class Login(BaseModel):
@@ -69,9 +95,7 @@ def login(body: Login, response: Response):
     if not expected:
         raise HTTPException(401, "O site não recebeu a senha: confira APP_PASSWORD no segredo editor-made do Modal")
     if not hmac.compare_digest(typed, expected):
-        # Diagnóstico temporário: mostra só a quantidade de caracteres, nunca a senha.
-        raise HTTPException(401, f"Senha incorreta (a senha configurada tem {len(expected)} caracteres; "
-                                 f"você digitou {len(typed)})")
+        raise HTTPException(401, "Senha incorreta")
     value = secrets.token_hex(8)
     response.set_cookie(COOKIE, f"{value}.{_sign(value)}", max_age=60 * 60 * 24 * 60, httponly=True,
                         secure=os.environ.get("COOKIE_SECURE", "1") == "1", samesite="lax")
