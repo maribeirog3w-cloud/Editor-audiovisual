@@ -61,6 +61,8 @@ STORAGE_HINTS = {
     "NoSuchBucket": "o bucket em R2_BUCKET não existe (deve ser editor-made)",
     "AccessDenied": "o token da Cloudflare não tem permissão Object Read & Write nesse bucket",
     "Unauthorized": "o token da Cloudflare foi recusado",
+    "InvalidArgument": "o R2_ACCESS_KEY_ID ou o R2_SECRET_ACCESS_KEY estão no formato errado "
+                       "(o Access Key ID tem 32 caracteres e o Secret Access Key tem 64)",
 }
 
 

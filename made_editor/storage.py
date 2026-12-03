@@ -16,19 +16,20 @@ PART_SIZE = 16 * 1024 * 1024  # 16 MB por parte no upload
 
 @lru_cache(maxsize=1)
 def client():
-    endpoint = os.environ.get("S3_ENDPOINT") or f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"
+    env = lambda k: os.environ[k].strip()  # noqa: E731 - ignora espaços colados por engano
+    endpoint = os.environ.get("S3_ENDPOINT") or f"https://{env('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com"
     return boto3.client(
         "s3",
         endpoint_url=endpoint,
-        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+        aws_access_key_id=env("R2_ACCESS_KEY_ID"),
+        aws_secret_access_key=env("R2_SECRET_ACCESS_KEY"),
         region_name=os.environ.get("S3_REGION", "auto"),
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )
 
 
 def bucket() -> str:
-    return os.environ["R2_BUCKET"]
+    return os.environ["R2_BUCKET"].strip()
 
 
 # ---------- JSON ----------
