@@ -213,8 +213,19 @@ def sanitize(plan: dict, analysis: dict) -> dict:
 
 def make_plan(analysis: dict, request: dict, brand: dict, assets: dict,
               previous_plan: dict | None = None, feedback: str = "") -> dict:
+    plan = None
     if os.environ.get("ANTHROPIC_API_KEY"):
-        plan = plan_with_claude(analysis, request, brand, assets, previous_plan, feedback)
-    else:
+        try:
+            plan = plan_with_claude(analysis, request, brand, assets, previous_plan, feedback)
+        except Exception as exc:  # noqa: BLE001 - sem IA ainda entregamos um vídeo
+            import anthropic
+
+            reason = ("a chave ANTHROPIC_API_KEY foi recusada; confira o segredo editor-made no Modal"
+                      if isinstance(exc, anthropic.AuthenticationError) else f"{type(exc).__name__}: {exc}")
+            print(f"Planejamento com IA falhou: {exc}")
+            plan = plan_heuristic(analysis, request, brand, assets)
+            plan["summary"] = (f"Atenção: a IA não pôde montar este vídeo ({reason}). "
+                               "Fiz uma montagem automática pelos trechos com mais movimento e som.")[:600]
+    if plan is None:
         plan = plan_heuristic(analysis, request, brand, assets)
     return sanitize(plan, analysis)
