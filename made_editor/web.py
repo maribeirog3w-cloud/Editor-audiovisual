@@ -63,8 +63,9 @@ class Login(BaseModel):
 
 @app.post("/api/login")
 def login(body: Login, response: Response):
-    expected = os.environ.get("APP_PASSWORD", "")
-    if not expected or not hmac.compare_digest(body.password, expected):
+    # Ignora espaços sobrando antes/depois (comum ao colar a senha no Modal).
+    expected = os.environ.get("APP_PASSWORD", "").strip().encode()
+    if not expected or not hmac.compare_digest(body.password.strip().encode(), expected):
         raise HTTPException(401, "Senha incorreta")
     value = secrets.token_hex(8)
     response.set_cookie(COOKIE, f"{value}.{_sign(value)}", max_age=60 * 60 * 24 * 60, httponly=True,
