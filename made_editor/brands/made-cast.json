@@ -1,0 +1,22 @@
+{
+  "order": 3,
+  "id": "made-cast",
+  "name": "MADE Cast",
+  "tone": "Bastidores e cortes de podcast: falas fortes, opiniões, risadas. Legendas sempre ligadas, sem silêncios.",
+  "caption_style": {
+    "font": "Inter",
+    "size": 62,
+    "primary": "#FFFFFF",
+    "highlight": "#FF4D4D",
+    "outline": "#000000",
+    "uppercase": false
+  },
+  "hook_style": {
+    "font": "Inter",
+    "size": 76,
+    "primary": "#FF4D4D",
+    "outline": "#000000"
+  },
+  "logo_position": "top-left",
+  "default_duration": 60
+}

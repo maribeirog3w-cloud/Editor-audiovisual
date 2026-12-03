@@ -1,0 +1,22 @@
+{
+  "order": 1,
+  "id": "made-sports",
+  "name": "MADE Sports",
+  "tone": "Esporte, adrenalina, superação. Ritmo rápido, cortes curtos no começo, momentos de esforço e chegada em destaque.",
+  "caption_style": {
+    "font": "Inter",
+    "size": 64,
+    "primary": "#FFFFFF",
+    "highlight": "#FFD400",
+    "outline": "#000000",
+    "uppercase": true
+  },
+  "hook_style": {
+    "font": "Inter",
+    "size": 80,
+    "primary": "#FFD400",
+    "outline": "#000000"
+  },
+  "logo_position": "top-right",
+  "default_duration": 30
+}

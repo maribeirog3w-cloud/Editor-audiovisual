@@ -1,0 +1,22 @@
+{
+  "order": 2,
+  "id": "made-studio",
+  "name": "MADE Studio",
+  "tone": "Bastidores de estúdio: montagem de equipamento, luz, ensaio. Ritmo médio, mostra o processo e o antes/depois.",
+  "caption_style": {
+    "font": "Inter",
+    "size": 60,
+    "primary": "#FFFFFF",
+    "highlight": "#00E0FF",
+    "outline": "#000000",
+    "uppercase": false
+  },
+  "hook_style": {
+    "font": "Inter",
+    "size": 76,
+    "primary": "#FFFFFF",
+    "outline": "#000000"
+  },
+  "logo_position": "top-right",
+  "default_duration": 45
+}
